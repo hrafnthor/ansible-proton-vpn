@@ -1,0 +1,43 @@
+{
+    "title": "protonvpn",
+    "descriptions": "schema for 'ProtonVPN' installation",
+    "type": "object",
+    "properties":
+    {
+        "remove":
+        {
+            "type": "boolean"
+        },
+        "gather_facts":
+        {
+            "type": "boolean"
+        },
+        "systray":
+        {
+            "type": "boolean"
+        },
+        "version":
+        {
+            "type": "object",
+            "properties":
+            {
+                "name":
+                {
+                    "$ref": "#/definitions/non-empty-string"
+                },
+                "checksum":
+                {
+                    "$ref": "#/definitions/non-empty-string"
+                }
+            }
+        }
+    },
+    "definitions":
+    {
+        "non-empty-string":
+        {
+            "type": "string",
+            "minLength": 1
+        }
+    }
+}

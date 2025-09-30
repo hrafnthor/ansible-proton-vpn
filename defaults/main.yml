@@ -1,0 +1,14 @@
+# The name of the package defining the repository information
+hth_protonvpn_release_package_name: "protonvpn-stable-release"
+
+# The actual gui package for proton vpn
+hth_protonvpn_gnome_package_name: "proton-vpn-gnome-desktop"
+
+# The algorithm used to generate the package checksum
+hth_protonvpn_checksum_algorithm: "sha256"
+
+hth_protonvpn_systray_dependencies: [
+  "libayatana-appindicator3-1",
+  "gir1.2-ayatanaappindicator3-0.1",
+  "gnome-shell-extension-appindicator"
+]

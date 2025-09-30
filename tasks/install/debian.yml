@@ -1,0 +1,59 @@
+- name: "HTH | ProtonVPN | Lookup currently installed version"
+  ansible.builtin.shell:
+    cmd: "dpkg-query -W -f='${Version}' {{ hth_protonvpn_release_package_name }} 2>/dev/null || true"
+  register: protonvpn_version
+
+- name: "HTH | Act | Set archive download path"
+  ansible.builtin.set_fact:
+    protonvpn_download_path: "/tmp/protonvpn-{{ protonvpn.version.name }}.deb"
+  when:
+    - protonvpn_version.stdout != protonvpn.version.name
+
+- block:
+
+  - name: "HTH | ProtonVPN | Download package"
+    ansible.builtin.get_url:
+      url: "https://repo.protonvpn.com/debian/dists/stable/main/binary-all/protonvpn-stable-release_{{ protonvpn.version.name }}_all.deb"
+      dest: "{{ protonvpn_download_path }}"
+      checksum: "{{ hth_protonvpn_checksum_algorithm }}:{{ protonvpn.version.checksum }}"
+    when:
+      - protonvpn_version.stdout != protonvpn.version.name
+
+  - name: "HTH | ProtonVPN | Install version release package"
+    ansible.builtin.apt:
+      deb: "{{ protonvpn_download_path }}"
+    when:
+      - protonvpn_version.stdout != protonvpn.version.name
+
+  # Having 'update_cache: yes' on debian install task above does not work
+  # and will cause installation of gnome gui package to fail later.
+  - name: "HTH | ProtonVPN | Update apt cache"
+    ansible.builtin.apt:
+      update_cache: yes
+    when:
+      - protonvpn_version.stdout != protonvpn.version.name
+
+  always:
+
+    - name: "HTH | ProtonVPN | Cleanup temporary files"
+      ansible.builtin.file:
+        path: "{{ protonvpn_download_path }}"
+        state: absent
+      when:
+        - protonvpn_download_path is defined
+
+- name: "HTH | ProtonVPN | Install Gnome package"
+  ansible.builtin.apt:
+    name: "{{ hth_protonvpn_gnome_package_name }}"
+    state: latest
+
+- name: "HTH | ProtonVPN | Install system tray dependencies"
+  ansible.builtin.apt:
+    name: "{{ dependency }}"
+    state: latest
+  loop: "{{ hth_protonvpn_systray_dependencies }}"
+  loop_control:
+    loop_var: dependency
+  when:
+    - protonvpn.systray is defined
+    - protonvpn.systray
