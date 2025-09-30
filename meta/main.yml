@@ -1,0 +1,18 @@
+galaxy_info:
+  author: Hrafn Thorvaldsson
+  description: A role for managing installation of ProtonVPN. See more at https://protonvpn.com/support/download-and-installation/linux
+  company: hth
+
+  license: Apache2
+
+  min_ansible_version: 2.1
+
+  platforms:
+    - name: Ubuntu
+    - name: Debian
+
+  galaxy_tags:
+    - protonvpn
+    - vpn
+
+dependencies: []

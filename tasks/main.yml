@@ -1,0 +1,23 @@
+- name: "HTH | ProtonVPN | Assert input variables"
+  ansible.utils.validate:
+    data: "{{ protonvpn }}"
+    criteria: "{{ lookup('file', 'criteria/protonvpn.json') | from_json }}"
+    engine: ansible.utils.jsonschema
+  run_once: yes
+  delegate_to: localhost
+
+- name: "HTH | ProtonVPN | Gather package facts"
+  ansible.builtin.package_facts:
+    manager: "auto"
+  when:
+    - protonvpn.remove is undefined or not protonvpn.remove
+    - protonvpn.gather_facts is not defined or protonvpn.gather_facts
+
+- ansible.builtin.include_tasks: install/main.yml
+  when:
+    - protonvpn.remove is undefined or not protonvpn.remove
+
+- ansible.builtin.include_tasks: remove/main.yml
+  when:
+    - protonvpn.remove is defined
+    - protonvpn.remove

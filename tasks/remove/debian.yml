@@ -1,0 +1,13 @@
+- name: "HTH | ProtonVPN | Remove gnome package"
+  ansible.builtin.apt:
+    name: "{{ hth_protonvpn_gnome_package_name }}"
+    state: absent
+    autoremove: yes
+    purge: yes
+
+- name: "HTH | ProtonVPN | Remove release package"
+  ansible.builtin.apt:
+    name: "{{ hth_protonvpn_release_package_name }}"
+    state: absent
+    autoremove: yes
+    purge: yes
